@@ -1,0 +1,31 @@
+name: pgai 
+services:
+ db:
+   image: timescale/timescaledb-ha:pg17
+   environment:
+     POSTGRES_PASSWORD: postgres
+   ports:
+     - "5432:5432"
+   volumes:
+     - data:/home/postgres/pgdata/data
+ vectorizer-worker:
+   image: timescale/pgai-vectorizer-worker:latest
+   environment:
+     PGAI_VECTORIZER_WORKER_DB_URL: postgres://postgres:postgres@db:5432/postgres
+     OLLAMA_HOST: http://ollama:11434
+   command: [ "--poll-interval", "5s" ]
+ ollama:
+   image: ollama/ollama
+ jupyter:
+   image: jupyter/base-notebook
+   container_name: pgai-jupyter
+   ports:
+     - "8888:8888"
+   depends_on:
+     - db
+   networks:
+     - default
+   volumes:
+      - ./notebooks:/home/jovyan/work
+volumes:
+ data:
